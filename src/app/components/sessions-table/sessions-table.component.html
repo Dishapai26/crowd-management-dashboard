@@ -1,0 +1,41 @@
+<div class="card">
+  <div class="card-top">
+    <h3>Entry / exit sessions</h3>
+    @if (loading) {
+      <span class="muted small">Loading...</span>
+    }
+  </div>
+
+  @if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  } @else if (rows.length === 0 && !loading) {
+    <p class="muted">No sessions for this period.</p>
+  } @else {
+    <div class="table-box">
+      <table id="sessionsTable">
+        <thead>
+          <tr>
+            @for (col of columns; track col) {
+              <th>{{ headerName(col) }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows; track $index) {
+            <tr>
+              @for (col of columns; track col) {
+                <td>{{ showValue(col, row[col]) }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="pagination">
+    <button id="prevBtn" (click)="previousPage()" [disabled]="page === 1 || loading">Previous</button>
+    <span class="muted small">Page {{ page }}</span>
+    <button id="nextBtn" (click)="nextPage()" [disabled]="rows.length < pageSize || loading">Next</button>
+  </div>
+</div>

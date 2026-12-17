@@ -1,0 +1,122 @@
+<div class="dashboard">
+  <div class="topbar">
+    <h2>Crowd Dashboard</h2>
+    <div class="top-buttons">
+      <button id="startBtn" class="btn" (click)="runSimulation('start')">Start sim</button>
+      <button id="stopBtn" class="btn" (click)="runSimulation('stop')">Stop sim</button>
+      <button id="logoutBtn" class="logout-btn" (click)="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- filters -->
+    <div class="filters">
+      <select id="siteSelect" [(ngModel)]="siteId" (ngModelChange)="loadData()">
+        @for (site of sites; track getSiteId(site)) {
+          <option [value]="getSiteId(site)">{{ site.name || site.siteName || getSiteId(site) }}</option>
+        }
+      </select>
+
+      <select id="rangeSelect" [(ngModel)]="rangeKey" (ngModelChange)="loadData()">
+        @for (range of ranges; track range.key) {
+          <option [value]="range.key">{{ range.label }}</option>
+        }
+      </select>
+
+      <button id="refreshBtn" class="btn" (click)="loadData()" [disabled]="loading">
+        {{ loading ? 'Loading...' : 'Refresh' }}
+      </button>
+
+      @if (simMessage) {
+        <span class="muted small">{{ simMessage }}</span>
+      }
+    </div>
+
+    <!-- 3 cards -->
+    <div class="stats">
+      <div class="card stat-card blue">
+        <p class="stat-title">Total footfall</p>
+        @if (loading) {
+          <p class="stat-value">...</p>
+        } @else if (footfallError) {
+          <p class="error small">{{ footfallError }}</p>
+        } @else {
+          <p class="stat-value">{{ footfall ?? '-' }} <span class="unit">entries</span></p>
+        }
+      </div>
+
+      <div class="card stat-card green">
+        <p class="stat-title">Avg dwell time</p>
+        @if (loading) {
+          <p class="stat-value">...</p>
+        } @else if (dwellError) {
+          <p class="error small">{{ dwellError }}</p>
+        } @else {
+          <p class="stat-value">{{ dwell ?? '-' }} <span class="unit">min</span></p>
+        }
+      </div>
+
+      <div class="card stat-card orange">
+        <p class="stat-title">Live occupancy</p>
+        @if (loading) {
+          <p class="stat-value">...</p>
+        } @else if (occupancyError) {
+          <p class="error small">{{ occupancyError }}</p>
+        } @else {
+          <p class="stat-value">{{ liveOccupancy ?? '-' }} <span class="unit">people</span></p>
+        }
+      </div>
+    </div>
+
+    <!-- charts -->
+    <div class="two-columns">
+      <div class="card">
+        <h3>Occupancy over time</h3>
+        @if (occupancyError) {
+          <p class="error">{{ occupancyError }}</p>
+        } @else {
+          <app-chart type="line" [labels]="occupancyLabels" [datasets]="occupancyDatasets"></app-chart>
+        }
+      </div>
+
+      <div class="card">
+        <h3>Demographics</h3>
+        @if (demoError) {
+          <p class="error">{{ demoError }}</p>
+        } @else {
+          <app-chart type="bar" [labels]="demoLabels" [datasets]="demoDatasets"></app-chart>
+        }
+      </div>
+    </div>
+
+    <!-- alerts and table -->
+    <div class="two-columns">
+      <div class="card">
+        <div class="card-top">
+          <h3>Live alerts</h3>
+          <span id="socketStatus" [class]="socketService.connected ? 'badge online' : 'badge offline'">
+            {{ socketService.connected ? 'Connected' : 'Offline' }}
+          </span>
+        </div>
+
+        @if (socketService.events.length === 0) {
+          <p class="muted">Waiting for live events... Start the simulation to see them.</p>
+        } @else {
+          <ul id="alertList" class="alert-list">
+            @for (event of socketService.events; track $index) {
+              <li [class]="isAlert(event.name) ? 'alert-item red' : 'alert-item'">
+                <div class="alert-top">
+                  <strong>{{ event.name }}</strong>
+                  <span class="muted small">{{ event.time }}</span>
+                </div>
+                <div class="small">{{ eventText(event.data) }}</div>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <app-sessions-table [siteId]="siteId" [from]="from" [to]="to"></app-sessions-table>
+    </div>
+  </div>
+</div>

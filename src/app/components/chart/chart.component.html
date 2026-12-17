@@ -1,0 +1,7 @@
+@if (labels.length === 0) {
+  <p class="muted">No data for this period.</p>
+}
+
+<div class="chart-box" [hidden]="labels.length === 0">
+  <canvas #chartCanvas></canvas>
+</div>

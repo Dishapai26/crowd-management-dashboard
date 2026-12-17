@@ -1,0 +1,20 @@
+<div class="login-page">
+  <form class="login-box" (ngSubmit)="onLogin()">
+    <h1>Crowd Management</h1>
+    <p class="muted">Sign in to see live crowd data</p>
+
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" [(ngModel)]="email" placeholder="you@example.com" required />
+
+    <label for="password">Password</label>
+    <input id="password" type="password" name="password" [(ngModel)]="password" placeholder="Enter password" required />
+
+    @if (errorMessage) {
+      <p class="error">{{ errorMessage }}</p>
+    }
+
+    <button id="loginBtn" type="submit" [disabled]="loading">
+      {{ loading ? 'Signing in...' : 'Sign in' }}
+    </button>
+  </form>
+</div>
